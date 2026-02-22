@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.mapper.UserMapper">
+
+    <!-- Result Map for User -->
+    <resultMap id="userResultMap" type="org.example.model.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="email" column="email"/>
+        <result property="password" column="password"/>
+        <result property="fullName" column="full_name"/>
+        <result property="phone" column="phone"/>
+        <result property="status" column="status"/>
+        <result property="role" column="role"/>
+        <result property="enabled" column="enabled"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- Select user with conditions (dynamic SQL example) -->
+    <select id="selectByCondition" parameterType="map" resultMap="userResultMap">
+        SELECT * FROM users
+        <where>
+            <if test="username != null and username != ''">
+                AND username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND email LIKE CONCAT('%', #{email}, '%')
+            </if>
+            <if test="role != null and role != ''">
+                AND role = #{role}
+            </if>
+            <if test="enabled != null">
+                AND enabled = #{enabled}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- Batch insert example -->
+    <insert id="batchInsert" parameterType="list">
+        INSERT INTO users (username, email, password, full_name, phone, status, role, enabled, created_at, updated_at)
+        VALUES
+        <foreach collection="list" item="user" separator=",">
+            (#{user.username}, #{user.email}, #{user.password}, #{user.fullName}, #{user.phone},
+            #{user.status}, #{user.role}, #{user.enabled}, #{user.createdAt}, #{user.updatedAt})
+        </foreach>
+    </insert>
+
+    <!-- Update user status -->
+    <update id="updateStatus">
+        UPDATE users SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- Count users by role -->
+    <select id="countByRole" resultType="int">
+        SELECT COUNT(*) FROM users WHERE role = #{role}
+    </select>
+
+</mapper>
