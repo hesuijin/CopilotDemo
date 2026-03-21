@@ -22,6 +22,7 @@ public class UserService {
     /**
      * Create a new user
      */
+
     @Transactional
     public User createUser(User user) {
         // Set default values
